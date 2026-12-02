@@ -46,7 +46,7 @@
 
 	<!-- AdMob: חייב להיות זהה בדיוק ל-AdsConfig.appID -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-4952145100186285~7046956663</string>
+	<string>ca-app-pub-4952145100186285~7169887775</string>
 
 	<!-- הטקסט שיוצג בבקשת המעקב של אפל. אפשר לנסח מחדש, אסור למחוק. -->
 	<key>NSUserTrackingUsageDescription</key>

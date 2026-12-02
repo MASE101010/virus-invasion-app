@@ -20,12 +20,12 @@ enum AdsConfig {
     static let adsEnabled = true
 
     /// מזהה האפליקציה (מכיל ~). נכתב גם ב-Info.plist תחת GADApplicationIdentifier
-    static let appID = "ca-app-pub-4952145100186285~7046956663"
+    static let appID = "ca-app-pub-4952145100186285~7169887775"
 
     /// מזהי יחידות מודעה (מכילים /)
-    static let bannerID = "ca-app-pub-4952145100186285/6911225295"
-    static let interstitialID = "ca-app-pub-4952145100186285/2998407159"
-    static let rewardedID = "ca-app-pub-4952145100186285/5161536060"
+    static let bannerID = "ca-app-pub-4952145100186285/5191250836"
+    static let interstitialID = "ca-app-pub-4952145100186285/1326746181"
+    static let rewardedID = "ca-app-pub-4952145100186285/5062599185"
 
     /// סוג יחידת הפרס ב-AdMob
     enum RewardedFormat { case rewarded, rewardedInterstitial }
