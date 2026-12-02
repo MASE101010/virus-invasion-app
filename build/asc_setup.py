@@ -107,12 +107,12 @@ def _():
         'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT', 'primaryLocale': 'he'}}})
 
 
-@step('category Games > Action (secondary Arcade)')
+@step('category Games > Action (secondary Casual)')
 def _():
     call('PATCH', f'/appInfos/{INFO}', {'data': {'type': 'appInfos', 'id': INFO, 'relationships': {
         'primaryCategory': {'data': {'type': 'appCategories', 'id': 'GAMES'}},
         'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_ACTION'}},
-        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_ARCADE'}}}}})
+        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_CASUAL'}}}}})
 
 
 @step('app info texts (name, subtitle, privacy URL)')
