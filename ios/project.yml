@@ -1,0 +1,47 @@
+# גיבוי בלבד. בדרך כלל פשוט פותחים את VirusInvasion.xcodeproj ב-Xcode.
+# אם מסיבה כלשהי הפרויקט לא נפתח, אפשר לבנות אותו מחדש מהקובץ הזה:
+#   brew install xcodegen
+#   cd ios && xcodegen generate
+name: VirusInvasion
+options:
+  bundleIdPrefix: com.sapirproductions
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: he
+  createIntermediateGroups: true
+
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    majorVersion: 13.0.0
+  UserMessagingPlatform:
+    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
+    majorVersion: 3.0.0
+
+targets:
+  VirusInvasion:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Info.plist
+      - path: ../web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: GoogleMobileAds
+        product: GoogleMobileAds
+      - package: UserMessagingPlatform
+        product: UserMessagingPlatform
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sapirproductions.virusinvasion
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"

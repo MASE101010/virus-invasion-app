@@ -1,0 +1,129 @@
+name: Build Android app (AAB for Google Play)
+# כל דחיפה בונה AAB ו-APK חתומים. הודעת commit שמכילה [release], או Run workflow עם publish,
+# גם מעלה את ה-AAB ל-Google Play, כשקיים הסוד PLAY_SERVICE_ACCOUNT_JSON.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to Google Play'
+        type: boolean
+        default: false
+      track:
+        description: 'Google Play track'
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Version
+        id: v
+        run: echo "name=$(tr -d '[:space:]' < version.txt)" >> $GITHUB_OUTPUT
+
+      - name: Check the game files are there
+        run: test -f web/index.html && test -f web/fonts/fredoka-hebrew-400-normal.woff2
+
+      - name: Upload key (stored encrypted in the repo)
+        id: key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ]; then echo "::warning::ASC_KEY_P8 secret missing: compile check only (debug build)"; echo "nokey=true" >> $GITHUB_OUTPUT; exit 0; fi
+          pip install --break-system-packages cryptography >/dev/null 2>&1 || pip install cryptography >/dev/null
+          python3 build/android_keystore.py
+
+      - name: Save new upload key to the repo (encrypted)
+        if: steps.key.outputs.new_key == 'true'
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add store/signing/upload.jks.enc && git commit -q -m "Store encrypted Android upload key [skip ci]" && git pull --rebase -q && git push -q
+
+      - name: Compile check (debug, no signing key yet)
+        if: steps.key.outputs.nokey == 'true'
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Build signed AAB and APK
+        if: steps.key.outputs.nokey != 'true'
+        working-directory: android
+        env:
+          VI_VERSION_CODE: ${{ github.run_number }}
+          VI_VERSION_NAME: ${{ steps.v.outputs.name }}
+        run: chmod +x gradlew && ./gradlew bundleRelease assembleRelease --no-daemon
+
+      - name: Name the APK
+        if: steps.key.outputs.nokey != 'true'
+        run: cp android/app/build/outputs/apk/release/app-release.apk virus-invasion-v${{ steps.v.outputs.name }}-${{ github.run_number }}.apk
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/upload.jks android/keystore.properties
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.nokey != 'true'
+        with:
+          name: virus-invasion-v${{ steps.v.outputs.name }}-${{ github.run_number }}-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 90
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.nokey != 'true'
+        with:
+          name: virus-invasion-v${{ steps.v.outputs.name }}-${{ github.run_number }}-apk
+          path: virus-invasion-v${{ steps.v.outputs.name }}-${{ github.run_number }}.apk
+          retention-days: 90
+
+      - name: AAB to the aab-tmp branch (so it can be uploaded through the browser)
+        if: steps.key.outputs.nokey != 'true'
+        run: |
+          V=virus-invasion-${{ steps.v.outputs.name }}-${{ github.run_number }}.aab
+          d=$(mktemp -d); cp android/app/build/outputs/bundle/release/app-release.aab $d/$V
+          cd $d; git init -q; git checkout -q -b aab-tmp
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A; git commit -q -m "AAB ${{ steps.v.outputs.name }} (${{ github.run_number }})"
+          git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} aab-tmp
+          echo "https://raw.githubusercontent.com/${{ github.repository }}/aab-tmp/$V"
+          ls -la
+
+      - name: Publish?
+        if: steps.key.outputs.nokey != 'true'
+        id: pub
+        env:
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          want=false
+          [ "${{ inputs.publish }}" = "true" ] && want=true
+          case "$MSG" in *"[release]"*) want=true;; esac
+          if $want && [ -z "$SA" ]; then echo "::warning::PLAY_SERVICE_ACCOUNT_JSON missing, skipping the Google Play upload"; want=false; fi
+          echo "go=$want" >> $GITHUB_OUTPUT
+
+      - name: Release notes for Google Play
+        if: steps.key.outputs.nokey != 'true' && steps.pub.outputs.go == 'true'
+        run: mkdir -p whatsnew && cut -c1-500 release_notes/he.txt > whatsnew/whatsnew-he-IL
+
+      - name: Upload to Google Play
+        if: steps.key.outputs.nokey != 'true' && steps.pub.outputs.go == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.sapirproductions.virusinvasion
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseName: ${{ steps.v.outputs.name }} (${{ github.run_number }})
+          track: ${{ inputs.track || 'internal' }}
+          status: draft
+          whatsNewDirectory: whatsnew

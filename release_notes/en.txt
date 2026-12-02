@@ -1,0 +1,3 @@
+The first version of Guess the Word.
+
+Over a thousand Hebrew words to guess, an endless streak, hints when you are stuck, personal stats and a hard mode.
