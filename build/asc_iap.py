@@ -119,8 +119,9 @@ for pid, price, he_n, he_d, en_n, en_d, shot in PRODUCTS:
 
     def screenshot():
         try:
-            if call('GET', f'/v2/inAppPurchases/{IID}/appStoreReviewScreenshot')['data']:
-                return 'already there'
+            cur = call('GET', f'/v2/inAppPurchases/{IID}/appStoreReviewScreenshot')['data']
+            if cur:
+                call('DELETE', f"/inAppPurchaseAppStoreReviewScreenshots/{cur['id']}")
         except ApiError:
             pass
         upload('/inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', IID,
