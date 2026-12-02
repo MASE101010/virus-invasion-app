@@ -30,6 +30,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Version
         id: v
         run: echo "name=$(tr -d '[:space:]' < version.txt)" >> $GITHUB_OUTPUT
@@ -63,7 +65,7 @@ jobs:
         env:
           VI_VERSION_CODE: ${{ github.run_number }}
           VI_VERSION_NAME: ${{ steps.v.outputs.name }}
-        run: chmod +x gradlew && ./gradlew bundleRelease assembleRelease --no-daemon
+        run: chmod +x gradlew && (./gradlew bundleRelease assembleRelease --no-daemon || (sleep 60 && ./gradlew bundleRelease assembleRelease --no-daemon))
 
       - name: Name the APK
         if: steps.key.outputs.nokey != 'true'
