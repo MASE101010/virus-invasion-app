@@ -1612,7 +1612,7 @@ const SCREENS=['#menu','#hangar','#levels','#settings','#board'];
 function show(id){$(id).hidden=false}
 function hide(id){$(id).hidden=true}
 function hideScreens(){SCREENS.forEach(hide)}
-function go(id){hideScreens();$('#hud').hidden=true;show(id);nativeBanner(true);if(id==='#menu')refreshMenu();if(id==='#hangar')refreshHangar();if(id==='#levels')buildLevels();if(id==='#settings')refreshSettings();SFX.startMusic('menu')}
+function go(id){hideScreens();$('#hud').hidden=true;$('#banner').classList.remove('show');show(id);nativeBanner(true);if(id==='#menu')refreshMenu();if(id==='#hangar')refreshHangar();if(id==='#levels')buildLevels();if(id==='#settings')refreshSettings();SFX.startMusic('menu')}
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
   const l2=$('#logo2');l2.textContent=t('title2');l2.dataset.t=t('title2');

@@ -115,4 +115,5 @@ def create():
     print('profile', PROFILE_NAME, prof['attributes']['uuid'])
 
 
-{'create': create}[sys.argv[1]]()
+if __name__ == '__main__':
+    {'create': create}[sys.argv[1]]()

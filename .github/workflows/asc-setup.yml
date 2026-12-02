@@ -1,26 +1,37 @@
-name: Fill the App Store page (App Store Connect)
-# ממלא דרך ה-API את הטקסטים, הקטגוריה, דירוג הגיל, צילומי המסך, פרטי הבדיקה,
-# המחיר (חינם) והזמינות. אפשר להריץ שוב ושוב. רץ על לינוקס, בלי דקות Mac.
+name: App Store Connect setup
+# Runs on Linux (free). register: creates the bundle ID. page: fills the App Store page. iap: creates the in-app purchases.
 on:
   workflow_dispatch:
     inputs:
+      what:
+        description: 'What to do'
+        type: choice
+        options: [register, page, iap, page+iap]
+        default: page+iap
       release_type:
         description: 'How the version goes live after review'
         type: choice
-        options: [AFTER_APPROVAL, MANUAL]
-        default: AFTER_APPROVAL
+        options: [MANUAL, AFTER_APPROVAL]
+        default: MANUAL
 
 jobs:
   setup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '8232HH4552' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '1702e21a-d07f-49a7-9c39-40d65aea7f65' }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.APPSTORE_KEY_P8 }}
+      RELEASE_TYPE: ${{ inputs.release_type }}
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt cryptography requests >/dev/null
+      - name: Register bundle ID
+        if: inputs.what == 'register'
+        run: cd build && python3 -c "import asc_sign; print('bundle id resource', asc_sign.bundle_id())"
       - name: Fill the App Store page
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '8232HH4552' }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '1702e21a-d07f-49a7-9c39-40d65aea7f65' }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.APPSTORE_KEY_P8 }}
-          RELEASE_TYPE: ${{ inputs.release_type }}
+        if: contains(inputs.what, 'page')
         run: python3 build/asc_setup.py
+      - name: In-app purchases
+        if: always() && contains(inputs.what, 'iap')
+        run: python3 build/asc_iap.py
