@@ -6,7 +6,7 @@ on:
       what:
         description: 'What to do'
         type: choice
-        options: [register, page, iap, page+iap]
+        options: [register, page, iap, page+iap, review-attach]
         default: page+iap
       release_type:
         description: 'How the version goes live after review'
@@ -35,3 +35,6 @@ jobs:
       - name: In-app purchases
         if: always() && contains(inputs.what, 'iap')
         run: python3 build/asc_iap.py
+      - name: Attach review video
+        if: inputs.what == 'review-attach'
+        run: python3 build/asc_review_attach.py
