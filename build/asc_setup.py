@@ -201,8 +201,6 @@ def _():
         s = next((x for x in sets if x['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67'), None)
         if s:
             existing = call('GET', f"/appScreenshotSets/{s['id']}/appScreenshots")['data']
-            if len(existing) >= len(shots):
-                done.append(loc + ' (already there)'); continue
             for e in existing:
                 call('DELETE', f"/appScreenshots/{e['id']}")
             sid = s['id']
