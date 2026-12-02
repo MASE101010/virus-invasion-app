@@ -249,6 +249,11 @@ svg{width:1em;height:1em;fill:currentColor;flex:none}
 .timer{font-variant-numeric:tabular-nums}
 .toast{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);z-index:30;background:rgba(10,7,34,.92);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;pointer-events:none;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.logo .l2::before,.logo .l2::after{animation:none}#spBtn.ready{animation:none}}
+
+/* short screens (and native banner on menus): hangar/settings scroll instead of clipping */
+#hangar,#settings{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}
+#hangar>*,#settings>*{flex-shrink:0}
+@media (max-height:820px){#prev{max-width:min(380px,calc((100vh - 390px) / 0.82));min-width:210px}#hangar{gap:8px}#hangar .shipname{font-size:42px}}
 </style>
 
 <div id="wrap"><div id="stage">
@@ -1224,7 +1229,7 @@ function fire(){const p=P.power,s=P.ship,dm=s.dmg*(1+planetOf(G.level)*.06);
     case 2:{const n=p<4?1:p<8?2:3,sz=1+p*.1,offs=n===1?[0]:n===2?[-.12,.12]:[-.2,0,.2];for(const o of offs)pb(P.x,P.y-26,-Math.PI/2+o,520,'pulse',(2.7+p*.25)*dm,{pen:3,hits:[],r:16*sz,sc:sz});P.cd=.24/s.rate;break}
     case 3:{zap(Math.min(6,1+Math.floor(p/2)),(1.9+p*.24)*dm);P.cd=.2/s.rate;break}
     case 4:{const n=Math.min(4,1+Math.floor(p/3));for(let i=0;i<n;i++){const a=-Math.PI/2+(n===1?0:(i/(n-1)-.5)*1.2);pb(P.x+(i-(n-1)/2)*10,P.y-20,a,360,'rocket',(3.4+p*.36)*dm,{homing:true,hs:390,tr:5,splash:36,r:6})}P.cd=.42/s.rate;break}
-    case 5:{const n=2+Math.floor(p/3),sp=.18+p*.012;for(let i=0;i<n;i++)pb(P.x+rand(-4,4),P.y-30,-Math.PI/2+rand(-sp*.8,sp*.8),rand(560,640),'flame',(.62+p*.07)*dm,{life:.78+p*.025,ml:.78+p*.025,pen:2,hits:[],r:10});P.cd=.05/s.rate;break}
+    case 5:{const n=2+Math.floor(p/3),sp=.18+p*.012;for(let i=0;i<n;i++)pb(P.x+rand(-4,4),P.y-30,-Math.PI/2+rand(-sp*.8,sp*.8),rand(560,640),'flame',(.62+p*.07)*dm,{life:1+p*.03,ml:1+p*.03,pen:2,hits:[],r:10});P.cd=.05/s.rate;break}
     case 6:{const n=[1,1,2,2,2,3,3,3,4,4][p-1];for(let i=0;i<n;i++)pb(P.x+(i-(n-1)/2)*12,P.y-30,-Math.PI/2,760,'crystal',(2.1+p*.2)*dm,{split:true,r:6});P.cd=.19/s.rate;break}
     case 7:{const n=Math.min(3,1+Math.floor(p/4));for(let i=0;i<n;i++)pb(P.x,P.y-20,-Math.PI/2+(n===1?0:(i/(n-1)-.5)*.7),720,'saw',(3.1+p*.32)*dm,{saw:true,pen:99,hits:[],r:13});P.cd=.55/s.rate;break}
     case 8:{for(const k of[-1,1])pb(P.x+k*30,P.y-10,-Math.PI/2+k*.6,420,'star',(4+p*.4)*dm,{homing:true,r:8});P.cd=.22;break}
@@ -1428,7 +1433,7 @@ function updBullets(dt,et){
   for(const b of pbs){
     if(b.homing){const tg=nearestTarget(b.x,b.y),hs=b.hs||420,tr=b.tr||6;if(tg){const a=Math.atan2(tg.y-b.y,tg.x-b.x),cur=Math.atan2(b.vy,b.vx),na=cur+clamp(angDiff(a,cur),-tr*dt,tr*dt);b.vx=Math.cos(na)*hs;b.vy=Math.sin(na)*hs}
       if(b.kind==='rocket'){b.rot=Math.atan2(b.vy,b.vx)+Math.PI/2;if(Math.random()<.5)burst(b.x-b.vx*.02,b.y-b.vy*.02,'#ffb21e',1,30,.25,.5)}else b.rot+=dt*10}
-    if(b.life!==undefined){b.life-=dt;b.sc=1+(1-b.life/b.ml)*1.6;b.vx*=Math.pow(.42,dt);b.vy*=Math.pow(.42,dt);if(b.life<=0)b.dead=true}
+    if(b.life!==undefined){b.life-=dt;b.sc=1+(1-b.life/b.ml)*1.6;b.vx*=Math.pow(.6,dt);b.vy*=Math.pow(.6,dt);if(b.life<=0)b.dead=true}
     if(b.saw){b.rot+=dt*22;if(!b.ret){b.vx*=Math.pow(.3,dt);if(P.y-b.y>620||b.y<70){b.ret=true;b.hits=[]}}else{const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*640;b.vy=dy/d*640;if(d<26||!P.alive)b.dead=true}}
     b.x+=b.vx*dt;b.y+=b.vy*dt;if(!b.saw&&(b.y<-40||b.y>H+40||b.x<-40||b.x>W+40))b.dead=true}
   for(const b of ebs){b.x+=b.vx*et;b.y+=b.vy*et;if(b.kind==='web')b.rot+=et*3;if(b.y>H+30||b.y<-120||b.x<-30||b.x>W+30)b.dead=true}

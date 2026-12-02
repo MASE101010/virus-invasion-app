@@ -72,15 +72,17 @@ def section(txt, name):
 
 LIST = open(os.path.join(ROOT, 'store', 'listing-app-store.md'), encoding='utf8').read()
 DESC = section(LIST, 'תיאור (עד 4000 תווים)')
+PROMO = section(LIST, 'טקסט קידום (עד 170 תווים)')
 KEYWORDS = section(LIST, 'מילות מפתח')
-SUBTITLE = section(LIST, 'כותרת משנה')
+SUBTITLE = section(LIST, 'כותרת משנה (עד 30 תווים)')
 WHATS_NEW = section(LIST, 'מה חדש בגרסה הזו')
-NOTES = ('The game requires no account and no internet connection to play. All progress is stored on the device. '
-         'Ads are served by Google AdMob. On first launch the app shows a consent form (Google UMP) and then the iOS '
-         'App Tracking Transparency prompt; declining either is fully supported and the game works normally. '
-         'The app is in Hebrew and reads right to left.')
-PROMO = 'מילה חדשה בכל פעם, רצף בלי סוף. כמה מילים ברצף תצליחו לנחש?'
-NAME = 'נחש את המילה'
+NOTES = ('No account is needed. All progress is stored on the device. Drag a finger to move the ship; it fires automatically. '
+         'Ads are served by Google AdMob: a banner only on menu screens (never during gameplay, and it sits below the game, never over it), '
+         'an interstitial every few levels, and optional rewarded ads (unlock a ship, start with extra power, one revive). '
+         'On first launch the app shows the Google UMP consent form where required and then the App Tracking Transparency prompt; '
+         'declining is fully supported. In-app purchases (non-consumable): six ships (ship_*) and everything_pack (no ads + all ships). '
+         'Restore purchases is in Settings. The app supports Hebrew and English (toggle in Settings).')
+NAME = 'פלישת הוירוסים'
 
 app = call('GET', f'/apps?filter[bundleId]={BUNDLE}')['data']
 if not app:
@@ -105,12 +107,12 @@ def _():
         'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT', 'primaryLocale': 'he'}}})
 
 
-@step('category Games > Word (secondary Puzzle)')
+@step('category Games > Action (secondary Arcade)')
 def _():
     call('PATCH', f'/appInfos/{INFO}', {'data': {'type': 'appInfos', 'id': INFO, 'relationships': {
         'primaryCategory': {'data': {'type': 'appCategories', 'id': 'GAMES'}},
-        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_WORD'}},
-        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_PUZZLE'}}}}})
+        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': 'GAMES_ACTION'}},
+        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': 'GAMES_ARCADE'}}}}})
 
 
 @step('app info texts (name, subtitle, privacy URL)')
@@ -132,7 +134,7 @@ def _():
     fields = dict(alcoholTobaccoOrDrugUseOrReferences='NONE', contests='NONE', gamblingSimulated='NONE',
                   horrorOrFearThemes='NONE', matureOrSuggestiveThemes='NONE', medicalOrTreatmentInformation='NONE',
                   profanityOrCrudeHumor='NONE', sexualContentGraphicAndNudity='NONE', sexualContentOrNudity='NONE',
-                  violenceCartoonOrFantasy='NONE', violenceRealistic='NONE',
+                  violenceCartoonOrFantasy='INFREQUENT_OR_MILD', violenceRealistic='NONE',
                   violenceRealisticProlongedGraphicOrSadistic='NONE', gunsOrOtherWeapons='NONE',
                   gambling=False, unrestrictedWebAccess=False, lootBox=False, messagingAndChat=False,
                   parentalControls=False, ageAssurance=False, userGeneratedContent=False, advertising=True,
@@ -163,7 +165,7 @@ def _():
 def _():
     v = open(os.path.join(ROOT, 'version.txt')).read().strip()
     call('PATCH', f'/appStoreVersions/{VID}', {'data': {'type': 'appStoreVersions', 'id': VID, 'attributes': {
-        'versionString': v, 'copyright': '2026 Sapir Productions Ltd.',
+        'versionString': v, 'copyright': '2026 Sapir Productions',
         'releaseType': os.environ.get('RELEASE_TYPE', 'AFTER_APPROVAL')}}})
     return v
 
