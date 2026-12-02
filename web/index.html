@@ -1530,13 +1530,16 @@ function drawPlayer(){if(!P.alive)return;const s=P.ship;
   if(P.webT>0){ctx.globalAlpha=.7;blit(SP.eb.web,P.x,P.y,G.t,2.4);ctx.globalAlpha=1}}
 function drawMenuScene(dt){menuT+=dt;
   if(!$('#hangar').hidden||launch){drawHangar(dt);return}
-  const sh=mode==='menu'&&!$('#menu').hidden;const vy=H*.47;
+  const sh=mode==='menu'&&!$('#menu').hidden;let vy=H*.47,R=112,shipY=H*.69,k=1;
+  if(sh){try{const st=stage.getBoundingClientRect(),la=$('#menu .logo').getBoundingClientRect(),mb=$('#menu .menu-btns').getBoundingClientRect();
+    const top=(la.bottom-st.top)/S,bot=(mb.top-st.top)/S,gap=Math.max(60,bot-top);k=clamp(gap/430,.55,1);
+    const shipH=92*k;R=clamp((gap-shipH)*.36,34,112);vy=top+(gap-shipH)/2+4;shipY=bot-shipH*.55}catch(e){}}
   if(!sh){ctx.fillStyle='rgba(6,5,26,.55)';ctx.fillRect(0,0,W,H);return}
-  ctx.globalAlpha=sh?1:.45;drawBigVirus(W/2+Math.sin(menuT*.3)*20,vy+Math.sin(menuT*.6)*10,sh?112:90,menuT,{pose:(menuT%7>6)?4:0,look:{x:Math.sin(menuT*.7)*.6,y:.4},mouth:(Math.sin(menuT*.8)+1)*.3,c1:'#ff2d78',c2:'#7a0a3c',crown:true});ctx.globalAlpha=1;
-  if(sh){const s=SHIPS.find(x=>x.id===save.sel)||SHIPS[0];const x=W/2+Math.sin(menuT*.9)*14,y=H*.69+Math.sin(menuT*1.7)*6;
+  ctx.globalAlpha=sh?1:.45;drawBigVirus(W/2+Math.sin(menuT*.3)*20,vy+Math.sin(menuT*.6)*10*k,sh?R:90,menuT,{pose:(menuT%7>6)?4:0,look:{x:Math.sin(menuT*.7)*.6,y:.4},mouth:(Math.sin(menuT*.8)+1)*.3,c1:'#ff2d78',c2:'#7a0a3c',crown:true});ctx.globalAlpha=1;
+  if(sh){const s=SHIPS.find(x=>x.id===save.sel)||SHIPS[0];const x=W/2+Math.sin(menuT*.9)*14,y=shipY+Math.sin(menuT*1.7)*6*k;
     ctx.globalCompositeOperation='lighter';for(const k of[-1,1])blit(glowSpr(s.flame,14),x+k*(s.nz||5),y+34,0,1+Math.random()*.2);ctx.globalCompositeOperation='source-over';
-    ctx.drawImage(SP.ship[s.id].c,x-38,y-42,76,76);
-    for(let i=0;i<5;i++){const a=menuT*.5+i*1.25,r=165+Math.sin(menuT+i)*10;blit(i%2?SP.e.minor:SP.e.grunt,W/2+Math.cos(a)*r,vy+Math.sin(a)*r*.55,Math.sin(menuT*2+i)*.2,.8)}}
+    ctx.drawImage(SP.ship[s.id].c,x-38*k,y-42*k,76*k,76*k);
+    for(let i=0;i<5;i++){const a=menuT*.5+i*1.25,r=(165+Math.sin(menuT+i)*10)*R/112;blit(i%2?SP.e.minor:SP.e.grunt,W/2+Math.cos(a)*r,vy+Math.sin(a)*r*.55,Math.sin(menuT*2+i)*.2,.8*Math.max(.7,R/112))}}
   if(!sh){ctx.fillStyle='rgba(6,5,26,.55)';ctx.fillRect(0,0,W,H)}}
 
 
