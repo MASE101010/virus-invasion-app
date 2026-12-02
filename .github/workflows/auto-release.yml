@@ -1,0 +1,18 @@
+name: Auto release iOS after approval
+# Hourly: when Apple approves the version (Pending Developer Release), release it to the App Store.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || '8232HH4552' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || '1702e21a-d07f-49a7-9c39-40d65aea7f65' }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.APPSTORE_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests >/dev/null
+      - run: python3 build/asc_auto_release.py
