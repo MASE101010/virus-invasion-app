@@ -9,7 +9,7 @@ BUNDLE = 'com.sapirproductions.virusinvasion'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://mase101010.github.io/virus-invasion-app/'
 PRIVACY = 'https://mase101010.github.io/virus-invasion-app/privacy.html'
-SUPPORT = SITE
+SUPPORT = 'https://sapirfamily.co.il/contact.html'
 REPORT = []
 
 

@@ -13,7 +13,7 @@ BUNDLE = 'com.sapirproductions.virusinvasion'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://mase101010.github.io/virus-invasion-app/'
 PRIVACY = 'https://mase101010.github.io/virus-invasion-app/privacy.html'
-SUPPORT = SITE
+SUPPORT = 'https://sapirfamily.co.il/contact.html'
 REPORT = []
 
 
@@ -174,7 +174,7 @@ def _():
 def _():
     have = {l['attributes']['locale']: l['id'] for l in call('GET', f'/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']}
     att = {'description': DESC, 'keywords': KEYWORDS[:100], 'promotionalText': PROMO[:170],
-           'supportUrl': SUPPORT, 'marketingUrl': SITE, 'whatsNew': WHATS_NEW[:4000]}
+           'supportUrl': SUPPORT, 'marketingUrl': 'https://sapirfamily.co.il/virus', 'whatsNew': WHATS_NEW[:4000]}
     if 'he' in have:
         VLOC['he'] = have['he']
         try:

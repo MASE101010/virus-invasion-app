@@ -71,6 +71,11 @@ print('version', VER, vid)
 for loc in call('GET', f'/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']:
     lang = 'he' if loc['attributes']['locale'].startswith('he') else 'en'
     txt = notes(lang)
+    # אתר המפתח בדף החנות: AdMob סורק את app-ads.txt בדומיין הזה. אפל מאפשרת לשנות אותו רק בגרסה חדשה
+    call('PATCH', f"/appStoreVersionLocalizations/{loc['id']}",
+         {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'],
+                   'attributes': {'marketingUrl': 'https://sapirfamily.co.il/virus', 'supportUrl': 'https://sapirfamily.co.il/contact.html'}}})
+    print('store URLs set for', loc['attributes']['locale'])
     if txt:
         try:
             call('PATCH', f"/appStoreVersionLocalizations/{loc['id']}",
